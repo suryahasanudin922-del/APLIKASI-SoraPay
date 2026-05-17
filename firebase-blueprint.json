@@ -1,0 +1,54 @@
+{
+  "entities": {
+    "expense": {
+      "title": "Expense",
+      "description": "Record of a daily financial transaction",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID of the user who owns this expense"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name or title of the expense"
+        },
+        "amount": {
+          "type": "number",
+          "description": "Amount of the expense in Rupiah"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Makanan", "Minuman", "Snack", "Lain-lain"],
+          "description": "Category of the expense"
+        },
+        "date": {
+          "type": "string",
+          "format": "date",
+          "description": "Date of the transaction"
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed description of the expense"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-side creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-side update timestamp"
+        }
+      },
+      "required": ["userId", "name", "amount", "category", "date"]
+    }
+  },
+  "firestore": {
+    "expenses": {
+      "schema": "expense",
+      "description": "Collection of user financial expenses"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --shadow-brutal: 4px 4px 0px 0px rgba(0,0,0,1);
+  --shadow-brutal-lg: 8px 8px 0px 0px rgba(0,0,0,1);
+}
+
+@layer base {
+  body {
+    @apply font-sans bg-zinc-50;
+  }
+}
+
+@layer components {
+  .brutal-card {
+    @apply border-2 border-black bg-white shadow-brutal;
+  }
+  .brutal-card-lg {
+    @apply border-4 border-black bg-white shadow-brutal-lg;
+  }
+  .brutal-btn {
+    @apply border-2 border-black font-black uppercase tracking-widest transition-all shadow-brutal active:translate-x-[2px] active:translate-y-[2px] active:shadow-none;
+  }
+  .brutal-input {
+    @apply w-full p-2 border-2 border-black bg-white focus:outline-none focus:ring-2 ring-purple-400 text-sm font-bold;
+  }
+}

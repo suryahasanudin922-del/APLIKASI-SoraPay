@@ -1,0 +1,66 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Master Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(data) {
+      return isSignedIn() && data.userId == request.auth.uid;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // 3. Validation Helpers
+    function isValidExpense(data) {
+      return data.userId == request.auth.uid &&
+             data.name is string && data.name.size() > 0 && data.name.size() <= 100 &&
+             data.amount is number && data.amount >= 0 &&
+             data.category in ['Makanan', 'Minuman', 'Snack', 'Lain-lain'] &&
+             data.date is string &&
+             (data.description == null || (data.description is string && data.description.size() <= 500)) &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp;
+    }
+
+    // 4. Collection Matches
+    match /expenses/{expenseId} {
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow get: if isSignedIn() && isOwner(existing());
+      
+      allow create: if isSignedIn() && 
+                    isValidId(expenseId) &&
+                    isValidExpense(incoming()) &&
+                    incoming().createdAt == request.time &&
+                    incoming().updatedAt == request.time &&
+                    incoming().keys().hasAll(['userId', 'name', 'amount', 'category', 'date', 'createdAt', 'updatedAt']) &&
+                    incoming().keys().size() >= 7; // description is optional
+
+      allow update: if isSignedIn() &&
+                    isOwner(existing()) &&
+                    isValidExpense(incoming()) &&
+                    incoming().updatedAt == request.time &&
+                    incoming().createdAt == existing().createdAt &&
+                    incoming().userId == existing().userId &&
+                    incoming().diff(existing()).affectedKeys().hasOnly(['name', 'amount', 'category', 'date', 'description', 'updatedAt']);
+
+      allow delete: if isSignedIn() && isOwner(existing());
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "SoraPay",
+  "description": "Aplikasi manajemen keuangan harian modern untuk Gen Z dengan fitur pelacakan pengeluaran real-time.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
